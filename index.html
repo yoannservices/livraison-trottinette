@@ -1,0 +1,109 @@
+<html class="sim" lang="fr" data-cat="loisirs" data-hk-skip="map pause" data-guide="1" data-lod="2">
+<meta charset="utf-8">
+<meta name="version" content="1.0.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./assets/theme.css" />
+<link rel="stylesheet" href="./assets/simulateur.css" />
+<script src="./assets/loader.js" data-name="Livraison à trottinette" data-driving="kukirin" data-description="Livre des colis à trottinette dans une ville en 3D : commandes, courses, garage, et la police à éviter." data-controls="# Touches de base|Z S Q D / flèches : accélérer, freiner, tourner|C : caméra|M : carte|Échap : pause|# Touches du jeu|Maj : wheelie|Espace : frein arrière|E : garage|T : téléphone|Tab : commandes|Manette : RT gaz · LT frein · stick gauche direction · stick droit caméra · A drift · RB wheeling · Y caméra · X garage · Back téléphone · croix haut carte · Start pause" data-preload="../../assets/models/tier-scooter.glb|../../assets/models/npc/car-compact.glb|../../assets/models/npc/car-coupe.glb|../../assets/models/npc/car-hatchback.glb|../../assets/models/npc/car-minivan.glb|../../assets/models/npc/car-offroad.glb|../../assets/models/npc/car-pickup.glb|../../assets/models/npc/car-sedan.glb|../../assets/models/npc/car-sport.glb|../../assets/models/npc/car-suv.glb|../../assets/models/npc/car-wagon.glb|../../assets/models/npc/veh-taxi.glb|../../assets/models/npc/veh-police_sedan.glb|../../assets/models/npc/veh-postvan.glb"></script>
+<script src="./assets/driving-base.js"></script>
+<script src="https://yoannservices.github.io/assets/site.js" data-project="loisirs/livraison-trottinette/index.html"></script>
+<script src="./assets/gamepad.js" data-profile="kuk"></script>
+<title>Livraison à trottinette</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="style.css">
+
+<canvas id="gl"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-tl">
+    <div class="chip wallet">
+      <span class="lab">Solde</span>
+      <div id="money">0 €</div>
+      <div class="bp-batt"><span class="lab">Batterie</span><span id="battTxt" class="mono"></span><span class="bar"><i id="battBar"></i></span></div>
+      <span id="scName" class="scoot"></span>
+    </div>
+    <button type="button" id="pauseBtn" class="chip pause-btn" aria-label="Mettre le jeu en pause">Pause <kbd>Échap</kbd></button>
+  </div>
+  <div class="hud-tr">
+    <div id="stars" class="chip"><b id="starLab">Calme</b><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    <div id="radar"></div>
+  </div>
+
+  <div id="bikePhone" class="bike-phone" hidden>
+    <div id="navTarget" class="bp-line" hidden></div>
+    <div id="deliv" class="bp-line" hidden></div>
+  </div>
+  <canvas id="mini" width="352" height="352" hidden></canvas>
+
+  <div id="toasts"></div>
+  <div id="arrest" hidden><div class="lab">Arrestation : bouge pour te dégager</div><div class="bar"><i id="arrestBar" style="width:0"></i></div></div>
+  <div id="prompt"></div>
+  <div id="speedBox"><div id="limit" class="mono">30</div><div id="speed">0</div><div id="unit">km/h</div></div>
+</div>
+
+<div id="touch">
+  <button id="tL" style="left:16px;bottom:100px">◀</button>
+  <button id="tR" style="left:100px;bottom:100px">▶</button>
+  <button id="tB" style="right:16px;bottom:200px">FREIN</button>
+  <button id="tA" style="right:16px;bottom:120px">GAZ</button>
+</div>
+
+<div id="ovStart" class="ov phone-ov">
+  <div class="phone-stage">
+    <div class="phone phone-start">
+      <div class="ph-status"><span>Frimbo</span><span id="startClock">00:00</span></div>
+      <div class="ph-screen">
+        <div id="startHome" class="start-home">
+          <div class="hero">
+            <div class="lab">Jeu de livraison à trottinette</div>
+            <h1>Livraison à trottinette</h1>
+          </div>
+          <dl id="startStats" class="start-stats"></dl>
+          <div class="start-actions">
+            <div id="startBtns"><button class="btn" disabled id="btnPlay">Chargement de la ville…</button></div>
+            <button type="button" class="btn ghost" data-start-page="set">Réglages</button><button type="button" class="btn ghost" data-quit>Quitter</button>
+            <div class="menu-liens"><button type="button" class="menu-lien" id="btnNew" hidden>Nouvelle partie</button><button type="button" class="menu-lien" data-start-page="keys">Commandes</button></div>
+          </div>
+        </div>
+        <div id="startPage" class="start-page" hidden>
+          <div class="ph-head">
+            <button type="button" class="ph-ico ph-ico-txt" data-start-page="home">‹ Accueil</button>
+            <h2 id="startTitle"></h2>
+          </div>
+          <div id="startSet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ovPhone" class="ov phone-ov" hidden>
+  <div class="phone-stage">
+    <div class="phone" id="phone">
+      <div class="ph-status"><span>Frimbo</span><span id="phoneClock">00:00</span></div>
+      <header class="ph-head">
+        <button type="button" id="phBack" class="ph-ico" hidden aria-label="Retour">‹</button>
+        <h2 id="phoneTitle">Commandes</h2>
+        <button type="button" id="phoneSet" class="ph-ico ph-ico-txt" aria-label="Réglages">Réglages</button>
+        <button type="button" id="phoneClose" class="ph-ico" aria-label="Fermer le téléphone">✕</button>
+      </header>
+      <div class="ph-body" id="phoneBody"></div>
+      <nav class="ph-tabs" id="phoneTabs" aria-label="Applications"></nav>
+    </div>
+  </div>
+</div>
+
+<div id="ovBusted" class="ov" hidden>
+  <div class="ticket ticket-big" role="dialog" aria-labelledby="bustTitle">
+    <div class="tk-h">Livraison à trottinette · constat de police</div>
+    <h2 id="bustTitle" class="tk-title">Arrêté</h2>
+    <p id="bustTxt" class="tk-note"></p>
+    <div class="tk-f"><button class="btn" id="bustBtn">Retour au garage</button></div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js"}}</script>
+<script type="module" src="./assets/three-compat.js" data-scripts="./assets/building-kit.js,./assets/props-kit.js,js/main.js"></script>
