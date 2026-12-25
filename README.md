@@ -1,6 +1,6 @@
 # Livraison à trottinette
 
-Version : 1.0.0 (2026-12-25)
+Version : 1.0.1 (2026-12-25)
 
 Jeu 3D de trottinette électrique en ville : livraisons, quêtes et garage.
 
@@ -33,10 +33,10 @@ Jeu 3D de trottinette électrique en ville : livraisons, quêtes et garage.
 Aucune installation : ouvrez `index.html` dans un navigateur, ou servez le dossier `public/web/` :
 
 ```bash
-npx --yes http-server . -p 5180 -c-1 -o
+python -m http.server 8000
 ```
 
-puis http://localhost:5180/loisirs/livraison-trottinette/
+puis http://localhost:8000/loisirs/livraison-trottinette/
 
 ## Structure
 
